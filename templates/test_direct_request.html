@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>直接测试请求</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            color: white;
+        }
+        .success {
+            background-color: #4CAF50;
+        }
+        .error {
+            background-color: #F44336;
+        }
+        .info {
+            background-color: #2196F3;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>直接测试点赞API请求</h1>
+    
+    <div id="statusMessage" class="status info">
+        页面已加载，准备发送请求
+    </div>
+    
+    <button id="testButton">发送测试请求</button>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面已加载，JavaScript执行中...');
+            
+            const statusMessage = document.getElementById('statusMessage');
+            const testButton = document.getElementById('testButton');
+            
+            // 尝试在页面加载时就发送请求
+            sendTestRequest();
+            
+            testButton.addEventListener('click', function() {
+                console.log('按钮被点击，发送测试请求...');
+                statusMessage.textContent = '按钮被点击，准备发送请求...';
+                statusMessage.className = 'status info';
+                sendTestRequest();
+            });
+            
+            function sendTestRequest() {
+                try {
+                    const postId = 1;
+                    const xhr = new XMLHttpRequest();
+                    
+                    console.log('创建XMLHttpRequest对象...');
+                    console.log('准备发送到:', 'http://127.0.0.1:8000/post/' + postId + '/like/');
+                    
+                    xhr.open('POST', 'http://127.0.0.1:8000/post/' + postId + '/like/', true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    
+                    xhr.onreadystatechange = function() {
+                        console.log('请求状态变化:', xhr.readyState);
+                        
+                        if (xhr.readyState === XMLHttpRequest.OPENED) {
+                            console.log('请求已打开');
+                            statusMessage.textContent = '请求已打开...';
+                            statusMessage.className = 'status info';
+                        } else if (xhr.readyState === XMLHttpRequest.HEADERS_RECEIVED) {
+                            console.log('已收到响应头，状态码:', xhr.status);
+                            statusMessage.textContent = '已收到响应头，状态码: ' + xhr.status;
+                            statusMessage.className = 'status info';
+                        } else if (xhr.readyState === XMLHttpRequest.LOADING) {
+                            console.log('正在接收响应体...');
+                            statusMessage.textContent = '正在接收响应体...';
+                            statusMessage.className = 'status info';
+                        } else if (xhr.readyState === XMLHttpRequest.DONE) {
+                            console.log('请求完成，状态码:', xhr.status);
+                            console.log('响应内容:', xhr.responseText);
+                            
+                            if (xhr.status === 200) {
+                                statusMessage.textContent = '请求成功！状态码: ' + xhr.status + ', 响应: ' + xhr.responseText;
+                                statusMessage.className = 'status success';
+                            } else {
+                                statusMessage.textContent = '请求失败！状态码: ' + xhr.status + ', 响应: ' + xhr.responseText;
+                                statusMessage.className = 'status error';
+                            }
+                        }
+                    };
+                    
+                    // 添加错误处理
+                    xhr.onerror = function() {
+                        console.error('网络错误');
+                        statusMessage.textContent = '网络错误！';
+                        statusMessage.className = 'status error';
+                    };
+                    
+                    xhr.ontimeout = function() {
+                        console.error('请求超时');
+                        statusMessage.textContent = '请求超时！';
+                        statusMessage.className = 'status error';
+                    };
+                    
+                    console.log('准备发送请求...');
+                    xhr.send();
+                    console.log('请求已发送');
+                } catch (e) {
+                    console.error('请求执行出错:', e);
+                    statusMessage.textContent = '执行错误: ' + e.message;
+                    statusMessage.className = 'status error';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>按钮功能测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; font-size: 16px; }
+        #likeBtn { background-color: #007bff; color: white; border: none; border-radius: 5px; }
+        #shareBtn { background-color: #6c757d; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>按钮功能测试页面</h1>
+    <p>这是一个最简单的测试页面，用于验证按钮点击功能</p>
+    
+    <!-- 简单的点赞按钮 -->
+    <button id="likeBtn">
+        <i class="far fa-thumbs-up mr-2"></i>
+        <span>点赞 (18)</span>
+    </button>
+    
+    <!-- 简单的分享按钮 -->
+    <button id="shareBtn">
+        <i class="far fa-share-square mr-2"></i>
+        <span>分享</span>
+    </button>
+    
+    <!-- 直接内嵌JavaScript -->
+    <script>
+        console.log('======= 测试页面JavaScript已加载 =======');
+        
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM已加载完成');
+            
+            // 辅助函数：显示通知
+            function showNotification(message, type = 'success') {
+                // 移除之前的通知
+                const oldNotification = document.querySelector('.custom-notification');
+                if (oldNotification) {
+                    oldNotification.remove();
+                }
+                
+                // 创建新通知
+                const notification = document.createElement('div');
+                notification.className = 'custom-notification';
+                notification.style.cssText = 
+                    'position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); ' +
+                    'padding:20px; border-radius:10px; z-index:9999; font-size:18px; ' +
+                    'box-shadow:0 4px 20px rgba(0,0,0,0.3); transition: all 0.3s ease;';
+                
+                // 根据类型设置样式
+                if (type === 'success') {
+                    notification.style.backgroundColor = '#4CAF50';
+                    notification.style.color = 'white';
+                } else {
+                    notification.style.backgroundColor = '#f44336';
+                    notification.style.color = 'white';
+                }
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                // 添加淡入效果
+                setTimeout(() => {
+                    notification.style.opacity = '0.9';
+                }, 10);
+                
+                // 3秒后移除提示
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 辅助函数：复制文本到剪贴板（带降级方案）
+            function copyToClipboard(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text).then(() => {
+                        console.log('使用现代Clipboard API复制成功');
+                        return true;
+                    }).catch(err => {
+                        console.error('Clipboard API复制失败:', err);
+                        return fallbackCopyTextToClipboard(text);
+                    });
+                } else {
+                    console.log('使用降级方案复制');
+                    return Promise.resolve(fallbackCopyTextToClipboard(text));
+                }
+            }
+            
+            // 降级方案：使用传统的execCommand方法
+            function fallbackCopyTextToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    return successful;
+                } catch (err) {
+                    console.error('execCommand复制失败:', err);
+                    document.body.removeChild(textArea);
+                    return false;
+                }
+            }
+            
+            // 测试点赞按钮
+            const likeBtn = document.getElementById('likeBtn');
+            if (likeBtn) {
+                console.log('找到点赞按钮:', likeBtn);
+                
+                likeBtn.addEventListener('click', function() {
+                    console.log('点赞按钮被点击！');
+                    
+                    // 获取当前点赞数 - 改进版：直接从span元素获取
+                    const likeTextElement = likeBtn.querySelector('span');
+                    let currentLikes = 0;
+                    
+                    if (likeTextElement) {
+                        const match = likeTextElement.textContent.match(/\d+/);
+                        if (match) {
+                            currentLikes = parseInt(match[0]);
+                        }
+                    } else {
+                        // 备用方案
+                        const btnText = likeBtn.textContent;
+                        const match = btnText.match(/\d+/);
+                        if (match) {
+                            currentLikes = parseInt(match[0]);
+                        }
+                    }
+                    
+                    const newLikes = currentLikes + 1;
+                    
+                    console.log('当前点赞数:', currentLikes);
+                    console.log('更新后点赞数:', newLikes);
+                    
+                    // 更新按钮文本
+                    if (likeTextElement) {
+                        likeTextElement.textContent = `点赞 (${newLikes})`;
+                    } else {
+                        // 备用方案
+                        likeBtn.innerHTML = likeBtn.innerHTML.replace(/\d+/, newLikes);
+                    }
+                    
+                    // 添加视觉反馈
+                    likeBtn.style.backgroundColor = '#ff6b6b';
+                    likeBtn.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        likeBtn.style.backgroundColor = '#007bff';
+                        likeBtn.style.transform = 'scale(1)';
+                    }, 300);
+                    
+                    // 显示成功通知
+                    showNotification(`点赞成功！当前点赞数: ${newLikes}`);
+                });
+            } else {
+                console.error('未找到点赞按钮！');
+            }
+            
+            // 测试分享按钮
+            const shareBtn = document.getElementById('shareBtn');
+            if (shareBtn) {
+                console.log('找到分享按钮:', shareBtn);
+                
+                shareBtn.addEventListener('click', function() {
+                    console.log('分享按钮被点击！');
+                    
+                    // 获取当前页面URL作为分享链接
+                    const shareUrl = window.location.href;
+                    console.log('要分享的URL:', shareUrl);
+                    
+                    // 尝试复制到剪贴板
+                    copyToClipboard(shareUrl).then(success => {
+                        if (success) {
+                            console.log('URL复制成功');
+                            showNotification('链接已成功复制到剪贴板！');
+                        } else {
+                            console.error('URL复制失败');
+                            showNotification('链接复制失败，请手动复制页面地址', 'error');
+                        }
+                    });
+                    
+                    // 添加视觉反馈
+                    shareBtn.style.backgroundColor = '#28a745';
+                    shareBtn.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        shareBtn.style.backgroundColor = '#6c757d';
+                        shareBtn.style.transform = 'scale(1)';
+                    }, 300);
+                });
+            } else {
+                console.error('未找到分享按钮！');
+            }
+        });
+    </script>
+    
+    <p style="margin-top: 50px; color: red;">请按F12打开浏览器开发者工具，查看控制台输出！</p>
+    <p>如果这个简单页面的按钮也不工作，说明可能是浏览器环境或其他基础问题。</p>
+</body>
+</html>

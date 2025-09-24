@@ -1,0 +1,550 @@
+{% extends 'blog/base.html' %}
+
+{% load static %}
+{% block title %}{{ post.title }} - <span class="text-primary">我的创意博客</span>{% endblock %}
+
+{% block content %}
+    <!-- 文章主体 -->
+    <article class="mb-10 p-6 md:p-8 bg-white rounded-xl shadow-xl overflow-hidden transform transition-all duration-500 hover:shadow-2xl">
+        <!-- 文章头部 -->
+        <div class="mb-8">
+            <!-- 分类标签 -->
+            {% if post.category %}
+            <div class="mb-4">
+                <a href="#" class="inline-block px-4 py-1 bg-primary/10 text-primary font-medium rounded-full text-sm hover:bg-primary hover:text-white transition-all duration-300">
+                    {{ post.category.name }}
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- 创意标题 -->
+            <h1 class="post-title text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
+                {{ post.title }}
+            </h1>
+            
+            <!-- 元数据 -->
+            <div class="post-meta flex flex-wrap items-center gap-4 text-gray-600">
+                <div class="flex items-center">
+                    <img src="https://picsum.photos/id/{{ post.author.id }}/40/40" alt="{{ post.author.username }}" class="w-8 h-8 rounded-full mr-2">
+                    <span>{{ post.author.username }}</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="far fa-calendar-alt mr-2 text-primary"></i>
+                    <span>{{ post.published_date|date:"Y年m月d日" }}</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="far fa-eye mr-2 text-primary"></i>
+                    <span>{{ post.views }} 次浏览</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="far fa-heart mr-2 text-primary"></i>
+                    <span>{{ post.likes }} 个赞</span>
+                </div>
+                {% if post.comments.count > 0 %}
+                <div class="flex items-center">
+                    <i class="far fa-comment mr-2 text-primary"></i>
+                    <span>{{ post.comments.count }} 条评论</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 文章特色图片 -->
+        <div class="mb-8 rounded-xl overflow-hidden shadow-lg">
+            <img src="https://picsum.photos/id/{{ post.id|default:1 }}/1200/600" alt="{{ post.title }}" class="w-full h-auto object-cover transition-transform duration-700 hover:scale-105">
+        </div>
+        
+        <!-- 文章内容 -->
+        <div class="post-content mb-10 p-6 bg-white rounded-lg shadow-sm prose prose-lg max-w-none">
+            {{ post.content|linebreaks }}
+        </div>
+        
+        <!-- 标签 -->
+        {% if post.tags %}
+        <div class="post-tags mb-8">
+            <h3 class="text-lg font-bold text-gray-700 mb-3">文章标签</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for tag in post.tags.split %}
+                    <a href="{% url 'post_by_tag' tag %}" class="inline-block px-3 py-1 bg-primary/10 text-primary font-medium rounded-full text-sm hover:bg-primary hover:text-white transition-all duration-300">
+                        #{{ tag }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- 互动按钮 -->
+        <div class="post-actions flex flex-wrap justify-center gap-4 mb-6">
+            <button id="likeBtn" class="btn btn-primary px-6 py-3 rounded-full shadow-md transform transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center">
+                <i class="far fa-thumbs-up mr-2"></i>
+                <span>点赞 ({{ post.likes }})</span>
+            </button>
+            <button id="shareBtn" class="btn btn-outline-primary px-6 py-3 rounded-full shadow-md transform transition-all duration-300 hover:scale-105 hover:shadow-lg flex items-center">
+                <i class="far fa-share-square mr-2"></i>
+                <span>分享</span>
+            </button>
+        </div>
+    </article>
+    
+    <!-- 作者信息卡片 -->
+    <div class="mb-12 p-6 bg-white rounded-xl shadow-lg">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <img src="https://picsum.photos/id/{{ post.author.id }}/120/120" alt="{{ post.author.username }}" class="w-24 h-24 rounded-full object-cover border-4 border-primary">
+            <div class="text-center md:text-left">
+                <h3 class="text-xl font-bold mb-2">{{ post.author.username }}</h3>
+                <p class="text-gray-600 mb-4">热爱分享的博客作者</p>
+                <div class="flex justify-center md:justify-start gap-4">
+                    <a href="#" class="text-primary hover:text-primary-dark transition-colors">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-primary hover:text-primary-dark transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-primary hover:text-primary-dark transition-colors">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 装饰分割线 -->
+    <div class="my-10 flex justify-center">
+        <div class="w-40 h-1 bg-gradient-to-r from-primary to-secondary rounded-full"></div>
+    </div>
+    
+    <!-- 评论区域 -->
+    {% if post.allow_comments %}
+    <section class="comments-section mb-12">
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <h3 class="mb-6 text-2xl font-bold text-center">
+                评论区 <span class="text-primary">({{ comments.count }})</span>
+            </h3>
+            
+            {% if user.is_authenticated %}
+                <form method="post" class="mb-8 p-5 bg-gray-50 rounded-lg">
+                    {% csrf_token %}
+                    <div class="form-group mb-4">
+                        <label for="comment" class="block mb-2 text-lg font-medium text-gray-700">分享你的想法：</label>
+                        <textarea class="form-control w-full rounded-lg border-2 border-gray-300 p-4 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300" id="comment" name="comment" rows="4" required placeholder="写下你对这篇文章的看法..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-6 py-3 rounded-lg shadow transform transition-all duration-300 hover:scale-105 hover:shadow-md">
+                        <i class="fas fa-paper-plane mr-2"></i> 发送评论
+                    </button>
+                </form>
+            {% else %}
+                <p class="text-center p-6 bg-gray-50 rounded-lg mb-8">
+                    请<a href="/admin/login/" class="text-primary font-medium hover:underline">登录</a>后发表评论，分享你的想法！
+                </p>
+            {% endif %}
+            
+            <!-- 评论列表 -->
+            <div class="comment-list space-y-6">
+                {% for comment in comments %}
+                    <div class="comment p-5 bg-white rounded-lg shadow-sm border-l-4 border-primary transform transition-all duration-300 hover:shadow-md hover:-translate-y-1">
+                        <div class="comment-header flex items-center justify-between mb-3">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/{{ comment.author.id }}/40/40" alt="{{ comment.author.username }}" class="w-10 h-10 rounded-full mr-3">
+                                <strong class="text-lg text-primary">{{ comment.author.username }}</strong>
+                            </div>
+                            <span class="text-muted text-sm">{{ comment.created_date|date:"Y年m月d日 H:i" }}</span>
+                        </div>
+                        <div class="comment-content mt-2 text-gray-700">
+                            {{ comment.content }}
+                        </div>
+                        <div class="comment-actions mt-3 flex items-center gap-4">
+                            <button class="text-gray-500 hover:text-primary transition-colors text-sm flex items-center">
+                                <i class="far fa-thumbs-up mr-1"></i>
+                                <span>点赞</span>
+                            </button>
+                            <button class="text-gray-500 hover:text-primary transition-colors text-sm flex items-center">
+                                <i class="far fa-comment mr-1"></i>
+                                <span>回复</span>
+                            </button>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center p-8 bg-gray-50 rounded-lg">
+                        <p class="text-3xl mb-4">💭</p>
+                        <p class="text-xl text-gray-600">暂无评论</p>
+                        <p class="text-gray-500 mt-2">成为第一个评论的人吧！</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    
+    <!-- 相关推荐 -->
+    <section class="related-posts mt-12">
+        <h3 class="mb-6 text-center text-2xl font-bold p-3 bg-gradient-to-r from-secondary/10 to-primary/10 rounded-lg transform rotate-1 inline-block">
+            <span class="inline-block transform -rotate-1">你可能也喜欢 📚</span>
+        </h3>
+        
+        <div class="row gap-4">
+            {% for related_post in related_posts %}
+                <div class="col-md-4 mb-6">
+                    <div class="card h-full transform transition-all duration-500 hover:scale-105 hover:shadow-xl border-2 border-primary/20">
+                        <div class="card-body p-5 bg-gradient-to-br from-white to-primary/5">
+                            <h5 class="card-title mb-3 text-lg font-bold text-primary hover:text-secondary transition-colors duration-300">
+                                <a href="{% url 'post_detail' related_post.pk %}">{{ related_post.title }}</a>
+                            </h5>
+                            <p class="card-text text-muted text-sm mb-4">发布于 {{ related_post.published_date|date:"Y年m月d日" }}</p>
+                            <div class="flex justify-end">
+                                <a href="{% url 'post_detail' related_post.pk %}" class="text-sm text-primary hover:text-secondary font-medium">
+                                    阅读更多 →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+{% endblock extra_css %}
+
+{% block extra_js %}
+    <script>
+        // 使用IIFE（立即调用函数表达式）来创建隔离的作用域
+        (function() {
+            console.log('======= 文章详情页交互功能已加载 =======');
+            
+            // 当前页面文章ID - 使用Django模板变量设置
+            const currentPostId = {{ post.id }};
+            const currentPostTitle = "{{ post.title|escapejs }}";
+            console.log('当前文章ID:', currentPostId);
+            console.log('当前文章标题:', currentPostTitle);
+            
+            // 初始化完成标志
+            let initComplete = false;
+            
+            // 显示通知的辅助函数
+            function showNotification(message) {
+                // 创建一个明显的提示框
+                const notification = document.createElement('div');
+                notification.style.cssText =
+                    'position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); ' +
+                    'background:#4CAF50; color:white; padding:20px 30px; border-radius:10px; ' +
+                    'z-index:9999; font-size:18px; box-shadow:0 4px 20px rgba(0,0,0,0.3);';
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                console.log('已显示通知:', message);
+                
+                // 添加淡入淡出动画
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    notification.style.transition = 'opacity 0.3s ease';
+                    notification.style.opacity = '1';
+                }, 10);
+                
+                // 3秒后淡出并移除提示
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => {
+                        notification.remove();
+                        console.log('已移除通知');
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 点赞功能的核心实现
+            function setupLikeButton() {
+                // 查找点赞按钮
+                const likeBtn = document.getElementById('likeBtn');
+                console.log('点赞按钮查找结果:', likeBtn);
+                
+                if (!likeBtn) {
+                    console.error('未找到点赞按钮！请检查ID是否为"likeBtn"');
+                    return;
+                }
+                
+                console.log('点赞按钮ID:', likeBtn.id);
+                console.log('点赞按钮内容:', likeBtn.innerHTML);
+                
+                // 创建状态显示元素
+                const statusDiv = document.createElement('div');
+                statusDiv.id = 'like-status-' + currentPostId;
+                statusDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; padding: 15px; background: #4CAF50; color: white; border-radius: 5px; z-index: 9999; display: none;';
+                document.body.appendChild(statusDiv);
+                
+                // 更新状态显示的函数
+                function updateStatus(message, color = '#2196F3') {
+                    statusDiv.textContent = message;
+                    statusDiv.style.backgroundColor = color;
+                    statusDiv.style.display = 'block';
+                }
+                
+                // 移除任何可能存在的旧事件监听器
+                const newLikeBtn = likeBtn.cloneNode(true);
+                likeBtn.parentNode.replaceChild(newLikeBtn, likeBtn);
+                
+                // 重新获取引用
+                const likeButton = document.getElementById('likeBtn');
+                
+                // 绑定点击事件
+                likeButton.addEventListener('click', function() {
+                    console.log('===== 点赞按钮被点击 =====');
+                    console.log('当前文章ID:', currentPostId);
+                    
+                    try {
+                        // 构建点赞API URL
+                        const url = '/post/' + currentPostId + '/like/';
+                        console.log('准备发送请求到:', url);
+                        
+                        updateStatus('正在发送点赞请求...');
+                        
+                        // 禁用按钮防止重复点击
+                        likeButton.disabled = true;
+                        likeButton.style.opacity = '0.7';
+                        
+                        // 创建AJAX请求
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', url, true);
+                        xhr.setRequestHeader('Content-Type', 'application/json');
+                        
+                        // 设置超时时间为10秒
+                        xhr.timeout = 10000;
+                        
+                        // 详细的状态监听
+                        xhr.onreadystatechange = function() {
+                            console.log('XMLHttpRequest状态变化:', xhr.readyState);
+                            
+                            if (xhr.readyState === XMLHttpRequest.DONE) {
+                                console.log('请求完成，状态码:', xhr.status);
+                                console.log('响应文本:', xhr.responseText);
+                                
+                                // 重新启用按钮
+                                likeButton.disabled = false;
+                                likeButton.style.opacity = '1';
+                                
+                                if (xhr.status === 200) {
+                                    try {
+                                        // 尝试解析JSON响应
+                                        const response = JSON.parse(xhr.responseText);
+                                        console.log('解析响应成功:', response);
+                                          
+                                        if (response.success) {
+                                            updateStatus('点赞成功！', '#4CAF50');
+                                            
+                                            // 更新按钮上的点赞数
+                                            const textElement = likeButton.querySelector('span');
+                                            if (textElement) {
+                                                textElement.textContent = '点赞 (' + response.likes + ')';
+                                                console.log('已更新点赞按钮文本为:', response.likes);
+                                            }
+                                            
+                                            // 添加明显的视觉反馈
+                                            likeButton.classList.add('btn-primary');
+                                            likeButton.style.transform = 'scale(1.1)';
+                                            likeButton.style.transition = 'all 0.3s ease';
+                                              
+                                            setTimeout(() => {
+                                                likeButton.style.transform = 'scale(1)';
+                                            }, 300);
+                                            
+                                            // 更新页面上显示的点赞数
+                                            const likeCountElements = document.querySelectorAll('.post-meta .far.fa-heart + span');
+                                            if (likeCountElements.length > 0) {
+                                                likeCountElements[0].textContent = response.likes + ' 个赞';
+                                            }
+                                            
+                                            // 3秒后隐藏状态显示
+                                            setTimeout(() => {
+                                                statusDiv.style.display = 'none';
+                                            }, 3000);
+                                        } else {
+                                            console.error('点赞失败:', response.error);
+                                            updateStatus('点赞失败: ' + response.error, '#F44336');
+                                        }
+                                    } catch (error) {
+                                        console.error('解析响应失败:', error);
+                                        console.error('原始响应:', xhr.responseText);
+                                        updateStatus('响应解析失败', '#F44336');
+                                    }
+                                } else {
+                                    console.error('请求失败，状态码:', xhr.status);
+                                    updateStatus('请求失败，状态码: ' + xhr.status, '#F44336');
+                                }
+                            }
+                        };
+                          
+                        xhr.onerror = function() {
+                            console.error('网络错误发生');
+                            updateStatus('网络错误，请检查连接后重试', '#F44336');
+                            likeButton.disabled = false;
+                            likeButton.style.opacity = '1';
+                        };
+                          
+                        xhr.ontimeout = function() {
+                            console.error('请求超时');
+                            updateStatus('请求超时，请稍后重试', '#F44336');
+                            likeButton.disabled = false;
+                            likeButton.style.opacity = '1';
+                        };
+                        
+                        console.log('准备发送请求...');
+                        xhr.send();
+                        console.log('请求已发送');
+                    } catch (error) {
+                        console.error('点赞功能执行出错:', error);
+                        console.error('错误堆栈:', error.stack);
+                        updateStatus('执行出错: ' + error.message, '#F44336');
+                        likeButton.disabled = false;
+                        likeButton.style.opacity = '1';
+                    }
+                });
+            }
+            
+            // 分享按钮功能
+            function setupShareButton() {
+                const shareBtn = document.getElementById('shareBtn');
+                console.log('分享按钮查找结果:', shareBtn);
+                
+                if (!shareBtn) {
+                    console.error('未找到分享按钮！请检查ID是否为"shareBtn"');
+                    return;
+                }
+                
+                console.log('分享按钮ID:', shareBtn.id);
+                
+                // 移除任何可能存在的旧事件监听器
+                const newShareBtn = shareBtn.cloneNode(true);
+                shareBtn.parentNode.replaceChild(newShareBtn, shareBtn);
+                
+                // 重新获取引用
+                const shareButton = document.getElementById('shareBtn');
+                
+                // 绑定点击事件
+                shareButton.addEventListener('click', function() {
+                    console.log('===== 分享按钮被点击 =====');
+                    
+                    try {
+                        // 获取当前页面URL (确保包含正确的文章ID)
+                        const currentUrl = window.location.href;
+                        console.log('要复制的URL:', currentUrl);
+                        
+                        // 创建分享文本
+                        const shareText = `${currentPostTitle} - 我的创意博客\n${currentUrl}`;
+                        console.log('分享文本:', shareText);
+                        
+                        // 尝试使用Clipboard API复制URL
+                        if (navigator.clipboard && window.isSecureContext) {
+                            navigator.clipboard.writeText(shareText).then(() => {
+                                showNotification('链接已成功复制到剪贴板！');
+                                console.log('URL已成功复制到剪贴板');
+                            }).catch(err => {
+                                console.error('使用Clipboard API复制失败:', err);
+                                fallbackCopyTextToClipboard(shareText);
+                            });
+                        } else {
+                            // 降级方案
+                            fallbackCopyTextToClipboard(shareText);
+                        }
+                    } catch (error) {
+                        console.error('分享功能执行出错:', error);
+                        console.error('错误堆栈:', error.stack);
+                        showNotification('复制失败，请手动复制链接');
+                    }
+                });
+            }
+            
+            // 复制文本到剪贴板的降级方案
+            function fallbackCopyTextToClipboard(text) {
+                try {
+                    // 创建临时文本区域
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    
+                    // 隐藏文本区域，但保持可选中
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-999999px';
+                    textArea.style.top = '-999999px';
+                    
+                    // 添加到文档并选中
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    
+                    // 执行复制命令
+                    const successful = document.execCommand('copy');
+                    
+                    // 清理
+                    document.body.removeChild(textArea);
+                    
+                    if (successful) {
+                        showNotification('链接已成功复制到剪贴板！');
+                        console.log('使用execCommand成功复制URL');
+                    } else {
+                        showNotification('复制失败，请手动复制链接');
+                        console.error('execCommand复制失败');
+                    }
+                } catch (err) {
+                    console.error('降级方案复制失败:', err);
+                    console.error('错误堆栈:', err.stack);
+                    showNotification('复制失败，请手动复制链接');
+                }
+            }
+            
+            // 初始化函数
+            function initInteraction() {
+                if (initComplete) {
+                    console.log('交互功能已经初始化完成，跳过重复初始化');
+                    return;
+                }
+                
+                console.log('开始初始化交互功能...');
+                
+                // 设置点赞按钮
+                setupLikeButton();
+                
+                // 设置分享按钮
+                setupShareButton();
+                
+                console.log('交互功能初始化完成');
+                initComplete = true;
+            }
+            
+            // 检查DOM加载状态并初始化
+            function checkAndInit() {
+                if (document.readyState === 'loading') {
+                    // 文档仍在加载中
+                    console.log('文档仍在加载中，等待DOMContentLoaded事件...');
+                    document.addEventListener('DOMContentLoaded', function() {
+                        console.log('DOM已加载完成，开始初始化按钮事件');
+                        initInteraction();
+                    });
+                } else {
+                    // 文档已加载完成
+                    console.log('文档已加载完成，立即初始化按钮事件');
+                    initInteraction();
+                }
+            }
+            
+            // 立即开始检查DOM加载状态
+            checkAndInit();
+            
+            // 额外的window.onload监听，确保万无一失
+            window.addEventListener('load', function() {
+                console.log('window.onload事件触发，再次检查按钮...');
+                
+                // 检查按钮是否存在
+                const likeBtn = document.getElementById('likeBtn');
+                const shareBtn = document.getElementById('shareBtn');
+                
+                console.log('window.onload检查 - 点赞按钮:', likeBtn);
+                console.log('window.onload检查 - 分享按钮:', shareBtn);
+                
+                // 如果按钮存在但事件可能没有绑定成功，则重新初始化
+                if ((likeBtn || shareBtn) && !initComplete) {
+                    console.log('检测到可能的初始化问题，尝试重新初始化...');
+                    initInteraction();
+                }
+            });
+        })();
+    </script>
+{% endblock %}

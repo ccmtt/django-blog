@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}我的个人博客{% endblock %}</title>
+    <!-- 使用 Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA==" crossorigin="anonymous">
+    <!-- 自定义样式 -->
+    <style>
+        /* 色彩定义 - 简化的配色方案 */
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b7a8f;
+            --accent: #d8a47f;
+            --dark: #2f3e46;
+            --light: #f8f9fa;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        /* 全局样式 */
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* 基础样式 */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.3;
+            margin-top: 0;
+        }
+        
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        a:hover {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        /* 头部样式 */
+        .blog-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2.5rem 0;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .blog-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            transform: none;
+            display: block;
+            text-shadow: none;
+        }
+        
+        .blog-title a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        .blog-title:hover {
+            transform: none;
+            text-shadow: none;
+        }
+        
+        .blog-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            transform: none;
+        }
+        
+        /* 导航菜单 */
+        nav.navbar {
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 100;
+        }
+        
+        nav.navbar::after {
+            display: none;
+        }
+        
+        .navbar-nav .nav-link {
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+            position: static;
+            overflow: visible;
+            padding: 0.75rem 1rem;
+        }
+        
+        .navbar-nav .nav-link::after {
+            display: none;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            transform: none;
+            color: var(--primary) !important;
+        }
+        
+        .navbar-nav .nav-link:hover::after {
+            display: none;
+        }
+        
+        .navbar-nav .nav-item.active .nav-link {
+            color: var(--primary) !important;
+        }
+        
+        /* 主要内容区域 */
+        .blog-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px var(--shadow);
+            position: relative;
+            overflow: visible;
+            transition: all 0.3s ease;
+            transform: none;
+            border: 1px solid #e9ecef;
+            margin-bottom: 2rem;
+        }
+        
+        .blog-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .blog-content::before {
+            display: none;
+        }
+        
+        /* 文章样式 */
+        .post-title {
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+            position: relative;
+            display: block;
+        }
+        
+        .post-title::after {
+            display: none;
+        }
+        
+        .post-title a {
+            color: var(--dark);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        .post-title a:hover {
+            color: var(--primary);
+            text-shadow: none;
+        }
+        
+        .post-meta {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            display: block;
+            transform: none;
+        }
+        
+        .post-meta span {
+            display: inline-block;
+            position: relative;
+        }
+        
+        .post-meta span:not(:last-child)::after {
+            content: '•';
+            margin: 0 0.5rem;
+            color: #adb5bd;
+        }
+        
+        .post-content {
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+        
+        .post-content p {
+            margin-bottom: 1.2rem;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px var(--shadow);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: visible;
+            transform: none;
+            border: 1px solid #e9ecef;
+        }
+        
+        .sidebar:nth-child(odd) {
+            transform: none;
+        }
+        
+        .sidebar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 0.5rem;
+            text-align: left;
+        }
+        
+        .sidebar-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background-color: var(--primary);
+        }
+        
+        /* 标签云样式 */
+        .tag-cloud {
+            margin-top: 1rem;
+            text-align: left;
+        }
+        
+        .tag-cloud a {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            margin: 0.3rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            transform: none;
+            position: relative;
+            z-index: 1;
+            background-color: #f8f9fa;
+            color: var(--secondary);
+            border: 1px solid #e9ecef;
+        }
+        
+        .tag-cloud a:hover {
+            transform: none;
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.2);
+            z-index: 1;
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* 最新文章列表 */
+        .sidebar ul.list-unstyled {
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        
+        .sidebar ul.list-unstyled li {
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 0;
+        }
+        
+        .sidebar ul.list-unstyled li::before {
+            display: none;
+        }
+        
+        .sidebar ul.list-unstyled li a {
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-block;
+            padding: 0.3rem 0;
+        }
+        
+        .sidebar ul.list-unstyled li a:hover {
+            color: var(--primary);
+            transform: translateX(3px);
+        }
+        
+        /* 按钮样式 */
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: visible;
+            font-size: 1rem;
+        }
+        
+        .btn-primary::before {
+            display: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5a85;
+            transform: none;
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+        
+        .btn-primary:hover::before {
+            display: none;
+        }
+        
+        /* 分页导航 */
+        .pagination {
+            margin-top: 2rem;
+        }
+        
+        .pagination .page-item .page-link {
+            color: var(--secondary);
+            border-radius: 4px;
+            margin: 0 2px;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+            width: auto;
+            height: auto;
+            display: inline-flex;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: none;
+        }
+        
+        .pagination .page-item .page-link:hover:not(.disabled) {
+            background-color: var(--light);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: none;
+        }
+        
+        /* 底部区域 */
+        .footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            text-align: center;
+            position: relative;
+            overflow: visible;
+        }
+        
+        .footer::before {
+            display: none;
+        }
+        
+        .footer::after {
+            display: none;
+        }
+        
+        .footer p {
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .footer a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        .footer a:hover {
+            color: white;
+            text-shadow: none;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .blog-title {
+                font-size: 2rem;
+            }
+            
+            .blog-description {
+                font-size: 1rem;
+            }
+            
+            .blog-content,
+            .sidebar {
+                padding: 1.5rem;
+                transform: none !important;
+            }
+        }
+        
+        /* 文章样式优化 */
+        article {
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: visible;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        article:hover {
+            transform: none;
+        }
+        
+        article::before {
+            display: none;
+        }
+        
+        article:hover::before {
+            display: none;
+        }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        /* 移除所有装饰元素和动画 */
+        .decoration-circle {
+            display: none;
+        }
+        
+        @keyframes float {
+            0% {}
+            100% {}
+        }
+        
+        @keyframes pulse {
+            0% {}
+            100% {}
+        }
+        
+        .random-tilt-1,
+        .random-tilt-2,
+        .random-tilt-3 {
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <header class="blog-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <!-- 装饰元素 -->
+                    <div class="decoration-circle decoration-circle-1"></div>
+                    <div class="decoration-circle decoration-circle-2"></div>
+                    
+                    <!-- 博客标题和描述 -->
+                    <h1 class="blog-title random-tilt-1"><a href="{% url 'post_list' %}" style="color: white; text-decoration: none;">我的个人博客</a></h1>
+                    <p class="blog-description random-tilt-2">记录生活，分享知识</p>
+                    
+                    <!-- 装饰性标签 -->
+                    <div class="d-flex justify-content-center flex-wrap mt-4">
+                        <span class="px-3 py-1 mx-1 bg-primary bg-opacity-20 rounded-full text-white font-weight-bold random-tilt-3">✨ 热爱生活</span>
+                        <span class="px-3 py-1 mx-1 bg-secondary bg-opacity-20 rounded-full text-white font-weight-bold random-tilt-1">💻 技术探索</span>
+                        <span class="px-3 py-1 mx-1 bg-accent1 bg-opacity-20 rounded-full text-white font-weight-bold random-tilt-2">🎨 创意无限</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 导航菜单 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+                        <a class="nav-link" href="{% url 'post_list' %}">首页</a>
+                    </li>
+                    <li class="nav-item {% if request.path == '/about/' %}active{% endif %}">
+                        <a class="nav-link" href="{% url 'about' %}">关于我</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/">管理后台</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">退出登录</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/login/">登录</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="container" style="position: relative;">
+        <!-- 装饰背景 -->
+        <div class="decoration-circle" style="width: 150px; height: 150px; background-color: rgba(255, 107, 107, 0.03); top: 20%; left: -50px; animation: float 15s linear infinite;"></div>
+        <div class="decoration-circle" style="width: 100px; height: 100px; background-color: rgba(78, 205, 196, 0.03); bottom: 30%; right: -30px; animation: float 18s linear infinite reverse;"></div>
+        
+        <div class="row">
+            <!-- 文章列表/详情区域 -->
+            <div class="col-md-8">
+                <div class="blog-content random-tilt-1">
+                    {% block content %}
+                    {% endblock %}
+                </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <div class="col-md-4">
+                <!-- 创意装饰元素 -->
+                <div class="sticky-top" style="top: 100px;">
+                    <!-- 关于博客 -->
+                    <div class="sidebar mb-4 random-tilt-2">
+                        <h3 class="sidebar-title">关于博客</h3>
+                        <p>这是一个充满创意的个人空间，记录着我的技术探索、生活感悟和奇思妙想。欢迎来到这个像打翻调色盘一样的创意实验室！</p>
+                        
+                        <!-- 装饰性图标 -->
+                        <div class="text-center mt-3">
+                            <span class="text-4xl mx-2">🌈</span>
+                            <span class="text-4xl mx-2">💡</span>
+                            <span class="text-4xl mx-2">🎨</span>
+                        </div>
+                    </div>
+
+                    <!-- 最新文章 -->
+                    <div class="sidebar mb-4 random-tilt-3">
+                        <h3 class="sidebar-title">最新文章</h3>
+                        <ul class="list-unstyled">
+                            {% load blog_extras %}
+                            {% get_recent_posts as recent_posts %}
+                            {% for post in recent_posts %}
+                                <li class="transform transition-transform duration-300 hover:-translate-y-1 hover:text-primary">
+                                    <a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a>
+                                </li>
+                            {% empty %}
+                                <li class="text-gray-500 text-sm italic">暂无文章</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- 标签云 -->
+                    <div class="sidebar random-tilt-1">
+                        <h3 class="sidebar-title">标签云</h3>
+                        <div class="tag-cloud">
+                            <a href="{% url 'post_by_tag' 'Python' %}">Python</a>
+                            <a href="{% url 'post_by_tag' 'Django' %}">Django</a>
+                            <a href="{% url 'post_by_tag' '编程' %}">编程</a>
+                            <a href="{% url 'post_by_tag' '技术' %}">技术</a>
+                            <a href="{% url 'post_by_tag' '生活' %}">生活</a>
+                            <a href="{% url 'post_by_tag' '设计' %}">设计</a>
+                            <a href="{% url 'post_by_tag' '创意' %}">创意</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部区域 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="mb-3">&copy; 2025 我的个人博客 - 保留所有权利</p>
+                    <p class="mb-4">
+                        <a href="{% url 'about' %}">关于我</a> | 
+                        <a href="{% url 'post_list' %}">返回首页</a> | 
+                        <a href="/admin/">管理后台</a>
+                    </p>
+                    <p class="text-sm opacity-80">
+                        由热爱分享的博主精心打造 ❤️
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 使用 Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx" crossorigin="anonymous"></script>
+    
+    <!-- 基础交互脚本 -->
+    <script>
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 移除所有CSS动画和过渡效果
+            document.documentElement.classList.add('no-transition');
+            
+            // 为导航项添加简单的点击效果
+            $('.nav-link').click(function(e) {
+                // 简化的导航交互
+                $(this).css('color', 'var(--primary)');
+                setTimeout(() => {
+                    // 恢复原始颜色由CSS处理
+                }, 300);
+            });
+            
+            // 确保所有元素初始状态正确显示
+            $('.blog-content, .sidebar').css({
+                'opacity': '1',
+                'transform': 'none'
+            });
+            
+            // 移除no-transition类以允许后续交互中的自然过渡
+            setTimeout(() => {
+                document.documentElement.classList.remove('no-transition');
+            }, 100);
+        });
+    </script>
+</body>
+</html>
