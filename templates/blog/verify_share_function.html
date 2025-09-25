@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分享功能验证测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .test-button {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background 0.3s ease;
+        }
+        .test-button:hover {
+            background: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            display: none;
+        }
+        .clipboard-test {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+        }
+        .url-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 分享功能验证测试</h1>
+        
+        <p>当前页面URL（带查询参数测试）：</p>
+        <div class="url-display" id="currentUrl"></div>
+        
+        <p>模拟分享功能生成的干净URL：</p>
+        <div class="url-display" id="cleanUrl"></div>
+        
+        <button class="test-button" onclick="testShareFunction()">🧪 测试分享功能</button>
+        <button class="test-button" onclick="copyCleanUrl()">📋 复制干净URL</button>
+        
+        <div id="testResult" class="result"></div>
+        
+        <div class="clipboard-test">
+            <h3>📋 剪贴板测试</h3>
+            <p>粘贴区域（测试复制功能）：</p>
+            <textarea id="pasteArea" rows="3" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;" placeholder="在这里粘贴测试复制的内容..."></textarea>
+            <button class="test-button" onclick="clearPasteArea()">🗑️ 清空粘贴区</button>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前URL信息
+        function displayUrlInfo() {
+            const currentHref = window.location.href;
+            const cleanUrl = window.location.origin + window.location.pathname;
+            
+            document.getElementById('currentUrl').textContent = currentHref;
+            document.getElementById('cleanUrl').textContent = cleanUrl;
+            
+            console.log('当前完整URL:', currentHref);
+            console.log('干净URL:', cleanUrl);
+        }
+        
+        // 测试分享功能
+        function testShareFunction() {
+            try {
+                // 模拟分享功能中的cleanUrl生成
+                const cleanUrl = window.location.origin + window.location.pathname;
+                const postTitle = "测试文章标题"; // 模拟文章标题
+                const shareText = `${postTitle} - 我的创意博客\n${cleanUrl}`;
+                
+                const resultDiv = document.getElementById('testResult');
+                resultDiv.innerHTML = `
+                    <strong>✅ 分享功能测试成功！</strong><br>
+                    <strong>生成的分享文本：</strong><br>
+                    <pre style="text-align: left; background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 10px 0;">${shareText}</pre>
+                    <strong>干净URL长度：</strong> ${cleanUrl.length} 字符<br>
+                    <strong>完整URL长度：</strong> ${window.location.href.length} 字符<br>
+                    <strong>节省字符数：</strong> ${window.location.href.length - cleanUrl.length} 字符
+                `;
+                resultDiv.style.display = 'block';
+                
+                console.log('分享文本:', shareText);
+            } catch (error) {
+                const resultDiv = document.getElementById('testResult');
+                resultDiv.innerHTML = `<strong>❌ 测试失败：</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+                console.error('测试失败:', error);
+            }
+        }
+        
+        // 复制干净URL
+        async function copyCleanUrl() {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            try {
+                await navigator.clipboard.writeText(cleanUrl);
+                const resultDiv = document.getElementById('testResult');
+                resultDiv.innerHTML = `<strong>✅ 干净URL已复制到剪贴板！</strong><br>${cleanUrl}`;
+                resultDiv.style.display = 'block';
+                
+                // 3秒后隐藏结果
+                setTimeout(() => {
+                    resultDiv.style.display = 'none';
+                }, 3000);
+                
+                console.log('干净URL已复制:', cleanUrl);
+            } catch (error) {
+                const resultDiv = document.getElementById('testResult');
+                resultDiv.innerHTML = `<strong>❌ 复制失败：</strong> ${error.message}`;
+                resultDiv.style.display = 'block';
+                console.error('复制失败:', error);
+            }
+        }
+        
+        // 清空粘贴区
+        function clearPasteArea() {
+            document.getElementById('pasteArea').value = '';
+        }
+        
+        // 监听粘贴事件
+        document.getElementById('pasteArea').addEventListener('paste', function(e) {
+            setTimeout(() => {
+                const pastedContent = this.value;
+                if (pastedContent) {
+                    console.log('粘贴的内容:', pastedContent);
+                    const resultDiv = document.getElementById('testResult');
+                    resultDiv.innerHTML = `<strong>📋 检测到粘贴内容：</strong><br><pre style="text-align: left; background: #f8f9fa; padding: 10px; border-radius: 5px;">${pastedContent}</pre>`;
+                    resultDiv.style.display = 'block';
+                }
+            }, 100);
+        });
+        
+        // 页面加载时显示URL信息
+        displayUrlInfo();
+    </script>
+</body>
+</html>

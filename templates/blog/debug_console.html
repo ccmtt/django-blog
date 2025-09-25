@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试主页面JavaScript控制台</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .log { margin: 5px 0; padding: 8px; background: #e9ecef; font-family: monospace; font-size: 12px; border-radius: 3px; border-left: 3px solid #007bff; }
+        .error { background: #f8d7da; border-left-color: #dc3545; color: #721c24; }
+        .success { background: #d4edda; border-left-color: #28a745; color: #155724; }
+        .warning { background: #fff3cd; border-left-color: #ffc107; color: #856404; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f8f9fa; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; margin: 5px; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        .console-output { max-height: 300px; overflow-y: auto; background: #212529; color: #fff; padding: 10px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>调试主页面JavaScript控制台</h1>
+        <p>这个页面用于捕获和分析主页面的JavaScript错误和日志。</p>
+        
+        <div class="debug-section">
+            <h3>控制台输出捕获</h3>
+            <div id="consoleOutput" class="console-output"></div>
+            <button onclick="clearConsole()" class="btn btn-danger">清空控制台</button>
+        </div>
+        
+        <div class="debug-section">
+            <h3>页面元素检查</h3>
+            <button onclick="checkElements()" class="btn btn-primary">检查页面元素</button>
+            <button onclick="checkEventListeners()" class="btn btn-primary">检查事件监听器</button>
+            <button onclick="testLikeButton()" class="btn btn-primary">测试点赞按钮</button>
+            <div id="elementCheck"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>JavaScript环境检查</h3>
+            <button onclick="checkJSEnvironment()" class="btn btn-primary">检查JS环境</button>
+            <div id="jsCheck"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>网络请求测试</h3>
+            <button onclick="testNetworkRequest()" class="btn btn-primary">测试网络请求</button>
+            <div id="networkTest"></div>
+        </div>
+    </div>
+
+    <script>
+        // 控制台输出捕获
+        function captureConsole() {
+            const consoleOutput = document.getElementById('consoleOutput');
+            const originalLog = console.log;
+            const originalError = console.error;
+            const originalWarn = console.warn;
+            
+            function addToConsole(type, args) {
+                const timestamp = new Date().toLocaleTimeString();
+                const message = Array.from(args).map(arg => 
+                    typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+                ).join(' ');
+                
+                const line = document.createElement('div');
+                line.style.marginBottom = '5px';
+                line.style.padding = '5px';
+                line.style.borderRadius = '3px';
+                line.style.fontSize = '12px';
+                
+                if (type === 'error') {
+                    line.style.background = '#dc3545';
+                    line.style.color = '#fff';
+                } else if (type === 'warn') {
+                    line.style.background = '#ffc107';
+                    line.style.color = '#212529';
+                } else {
+                    line.style.background = '#28a745';
+                    line.style.color = '#fff';
+                }
+                
+                line.innerHTML = `<span style="opacity: 0.7;">[${timestamp}]</span> ${message}`;
+                consoleOutput.appendChild(line);
+                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                
+                // 同时输出到原始控制台
+                if (type === 'error') {
+                    originalError.apply(console, args);
+                } else if (type === 'warn') {
+                    originalWarn.apply(console, args);
+                } else {
+                    originalLog.apply(console, args);
+                }
+            }
+            
+            console.log = function() { addToConsole('log', arguments); };
+            console.error = function() { addToConsole('error', arguments); };
+            console.warn = function() { addToConsole('warn', arguments); };
+            
+            console.log('控制台捕获已启动');
+        }
+        
+        // 清空控制台
+        function clearConsole() {
+            document.getElementById('consoleOutput').innerHTML = '';
+            console.log('控制台已清空');
+        }
+        
+        // 检查页面元素
+        function checkElements() {
+            const output = document.getElementById('elementCheck');
+            output.innerHTML = '';
+            
+            console.log('=== 开始检查页面元素 ===');
+            
+            // 检查点赞按钮
+            const likeBtn = document.getElementById('likeBtn');
+            console.log('点赞按钮存在:', !!likeBtn);
+            if (likeBtn) {
+                console.log('点赞按钮HTML:', likeBtn.outerHTML);
+                console.log('点赞按钮样式:', likeBtn.style.cssText);
+                console.log('点赞按钮类名:', likeBtn.className);
+                console.log('点赞按钮可见性:', likeBtn.offsetParent !== null);
+                console.log('点赞按钮禁用状态:', likeBtn.disabled);
+            }
+            
+            // 检查分享按钮
+            const shareBtn = document.getElementById('shareBtn');
+            console.log('分享按钮存在:', !!shareBtn);
+            if (shareBtn) {
+                console.log('分享按钮HTML:', shareBtn.outerHTML);
+            }
+            
+            // 检查所有按钮
+            const allButtons = document.querySelectorAll('button');
+            console.log('页面中所有按钮数量:', allButtons.length);
+            allButtons.forEach((btn, index) => {
+                console.log(`按钮 ${index + 1}: ID=

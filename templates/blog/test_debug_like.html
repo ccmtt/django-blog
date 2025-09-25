@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点赞功能调试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        #debug-log { background: #f0f0f0; padding: 10px; margin-top: 20px; white-space: pre-wrap; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>点赞功能调试页面</h1>
+    
+    <div>
+        <h2>测试文章ID: 1</h2>
+        <button id="testLikeBtn" class="btn btn-primary">
+            <i class="far fa-thumbs-up mr-2"></i>
+            <span>点赞 (测试)</span>
+        </button>
+        <button id="clearLogBtn">清除日志</button>
+    </div>
+    
+    <div id="debug-log"></div>
+    
+    <script>
+        // 调试日志函数
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('debug-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : '';
+            logDiv.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        // 获取CSRF Token
+        function getCSRFToken() {
+            const cookieValue = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='));
+            return cookieValue ? cookieValue.split('=')[1] : '';
+        }
+        
+        // 测试点赞功能
+        function testLikeFunction() {
+            log('开始测试点赞功能...');
+            
+            const likeBtn = document.getElementById('testLikeBtn');
+            log('找到按钮: ' + (likeBtn ? '是' : '否'));
+            
+            if (!likeBtn) {
+                log('错误：找不到测试按钮', 'error');
+                return;
+            }
+            
+            // 绑定点击事件
+            likeBtn.addEventListener('click', function() {
+                log('点赞按钮被点击');
+                
+                const csrfToken = getCSRFToken();
+                log('CSRF Token: ' + (csrfToken ? '已获取' : '未找到'));
+                
+                // 使用fetch API测试
+                fetch('/post/1/like/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    }
+                })
+                .then(response => {
+                    log('响应状态: ' + response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    log('响应数据: ' + JSON.stringify(data), data.success ? 'success' : 'error');
+                    if (data.success) {
+                        // 更新按钮文本
+                        const span = likeBtn.querySelector('span');
+                        if (span) {
+                            span.textContent = '点赞 (' + data.likes + ')';
+                        }
+                    }
+                })
+                .catch(error => {
+                    log('请求失败: ' + error.message, 'error');
+                });
+            });
+            
+            log('点赞功能测试设置完成');
+        }
+        
+        // 清除日志
+        document.getElementById('clearLogBtn').addEventListener('click', function() {
+            document.getElementById('debug-log').innerHTML = '';
+        });
+        
+        // 页面加载完成后开始测试
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', testLikeFunction);
+        } else {
+            testLikeFunction();
+        }
+    </script>
+</body>
+</html>

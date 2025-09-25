@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分享URL测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .url-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+            border: 1px solid #e9ecef;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 分享URL测试页面</h1>
+    
+    <div class="test-section">
+        <h2>当前页面信息</h2>
+        <div class="url-display">
+            <strong>window.location.href:</strong> <span id="currentHref"></span>
+        </div>
+        <div class="url-display">
+            <strong>window.location.origin:</strong> <span id="currentOrigin"></span>
+        </div>
+        <div class="url-display">
+            <strong>window.location.pathname:</strong> <span id="currentPathname"></span>
+        </div>
+        <div class="url-display">
+            <strong>document.title:</strong> <span id="pageTitle"></span>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>模拟分享功能</h2>
+        <p>点击下面的按钮测试不同的URL获取方式：</p>
+        
+        <button class="button" onclick="testCurrentHref()">使用 window.location.href</button>
+        <button class="button" onclick="testCleanUrl()">使用干净URL（推荐）</button>
+        <button class="button" onclick="testOriginPlusPath()">使用 origin + pathname</button>
+        
+        <div id="testResult" class="result" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>实际复制测试</h2>
+        <p>点击按钮复制URL到剪贴板：</p>
+        
+        <button class="button" onclick="copyCurrentUrl()">复制当前URL</button>
+        <button class="button" onclick="copyCleanUrl()">复制干净URL</button>
+        
+        <div id="copyResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        // 显示当前页面信息
+        function displayCurrentInfo() {
+            document.getElementById('currentHref').textContent = window.location.href;
+            document.getElementById('currentOrigin').textContent = window.location.origin;
+            document.getElementById('currentPathname').textContent = window.location.pathname;
+            document.getElementById('pageTitle').textContent = document.title;
+        }
+        
+        // 测试不同的URL获取方式
+        function testCurrentHref() {
+            const url = window.location.href;
+            showTestResult('window.location.href', url);
+        }
+        
+        function testCleanUrl() {
+            // 移除查询参数和哈希，获取干净的URL
+            const cleanUrl = window.location.origin + window.location.pathname;
+            showTestResult('干净URL (origin + pathname)', cleanUrl);
+        }
+        
+        function testOriginPlusPath() {
+            const url = window.location.origin + window.location.pathname;
+            showTestResult('window.location.origin + pathname', url);
+        }
+        
+        function showTestResult(method, url) {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = `
+                <strong>方法:</strong> ${method}<br>
+                <strong>结果:</strong> ${url}<br>
+                <strong>长度:</strong> ${url.length} 字符
+            `;
+            resultDiv.style.display = 'block';
+            console.log(`${method}: ${url}`);
+        }
+        
+        // 复制功能测试
+        async function copyCurrentUrl() {
+            const url = window.location.href;
+            await copyToClipboard(url, '当前URL');
+        }
+        
+        async function copyCleanUrl() {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            await copyToClipboard(cleanUrl, '干净URL');
+        }
+        
+        async function copyToClipboard(text, type) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showCopyResult(`✅ ${type}已复制到剪贴板: ${text}`);
+            } catch (err) {
+                showCopyResult(`❌ 复制失败: ${err.message}`);
+            }
+        }
+        
+        function showCopyResult(message) {
+            const resultDiv = document.getElementById('copyResult');
+            resultDiv.textContent = message;
+            resultDiv.style.display = 'block';
+            
+            // 3秒后隐藏结果
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 页面加载时显示信息
+        displayCurrentInfo();
+        
+        // 监听URL变化（如果URL中有哈希或查询参数变化）
+        window.addEventListener('popstate', displayCurrentInfo);
+    </script>
+</body>
+</html>

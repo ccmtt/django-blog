@@ -523,6 +523,9 @@
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
+                            <a class="nav-link" href="{% url 'profile' %}">个人资料</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="/admin/">管理后台</a>
                         </li>
                         <li class="nav-item">
@@ -655,5 +658,9 @@
             }, 100);
         });
     </script>
+    
+    <!-- 额外的JavaScript代码块 -->
+    {% block extra_js %}
+    {% endblock extra_js %}
 </body>
 </html>

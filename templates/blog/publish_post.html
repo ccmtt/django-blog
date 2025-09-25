@@ -153,7 +153,7 @@
                 </div>
 
                 <!-- 表单内容 -->
-                <form method="POST" id="post-form" class="p-5">{% csrf_token %}
+                <form method="POST" id="post-form" class="p-5" enctype="multipart/form-data">{% csrf_token %}
                     <div class="space-y-5">
                         <!-- 标题输入 -->
                         <div class="form-group">
@@ -222,6 +222,13 @@
                         <div class="form-group">
                             <label for="id_tags" class="block text-base font-medium text-gray-700 mb-1">文章标签</label>
                             {{ form.tags }}
+                        </div>
+
+                        <!-- 特色图片上传 -->
+                        <div class="form-group">
+                            <label for="id_featured_image" class="block text-base font-medium text-gray-700 mb-1">特色图片</label>
+                            {{ form.featured_image }}
+                            <p class="text-sm text-gray-500 mt-1">建议尺寸：1200x600像素，支持JPG、PNG格式</p>
                         </div>
 
                         <!-- 文章设置区域 - 统一化 -->

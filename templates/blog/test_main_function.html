@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主页面功能测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { margin: 5px; padding: 10px; }
+        #console-output { 
+            background: #f5f5f5; 
+            padding: 10px; 
+            margin-top: 20px; 
+            white-space: pre-wrap; 
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>主页面功能测试</h1>
+    
+    <div class="test-section">
+        <h3>JavaScript环境检查</h3>
+        <div id="js-check"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>全局函数检查</h3>
+        <div id="function-check"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>按钮存在检查</h3>
+        <div id="button-check"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>手动测试</h3>
+        <button onclick="testLikeClick()">模拟点赞点击</button>
+        <button onclick="testShareClick()">模拟分享点击</button>
+        <button onclick="checkEventListeners()">检查事件监听器</button>
+        <div id="manual-test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>控制台输出</h3>
+        <div id="console-output"></div>
+    </div>
+    
+    <script>
+        // 重定向console.log到页面显示
+        const consoleOutput = document.getElementById('console-output');
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            consoleOutput.textContent += args.join(' ') + '\n';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        };
+        
+        // 检查JavaScript环境
+        function checkEnvironment() {
+            const result = document.getElementById('js-check');
+            let html = '';
+            
+            html += '<div class="info">当前页面URL: ' + window.location.href + '</div>';
+            html += '<div class="info">当前文章ID: ' + (window.currentPostId || '未定义') + '</div>';
+            html += '<div class="info">当前文章标题: ' + (window.currentPostTitle || '未定义') + '</div>';
+            html += '<div class="info">初始化状态: ' + (window.initComplete ? '已完成' : '未完成') + '</div>';
+            
+            result.innerHTML = html;
+        }
+        
+        // 检查全局函数
+        function checkGlobalFunctions() {
+            const result = document.getElementById('function-check');
+            let html = '';
+            
+            const functions = ['initInteraction', 'setupLikeButton', 'setupShareButton'];
+            
+            functions.forEach(funcName => {
+                const exists = typeof window[funcName] === 'function';
+                html += '<div class="' + (exists ? 'success' : 'error') + '">';
+                html += funcName + ': ' + (exists ? '✅ 存在' : '❌ 不存在');
+                html += '</div>';
+            });
+            
+            result.innerHTML = html;
+        }
+        
+        // 检查按钮
+        function checkButtons() {
+            const result = document.getElementById('button-check');
+            let html = '';
+            
+            const likeBtn = document.getElementById('likeBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            
+            html += '<div class="' + (likeBtn ? 'success' : 'error') + '">';
+            html += '点赞按钮: ' + (likeBtn ? '✅ 存在' : '❌ 不存在');
+            if (likeBtn) {
+                html += ' (ID: ' + likeBtn.id + ', 类名: ' + likeBtn.className + ')';
+            }
+            html += '</div>';
+            
+            html += '<div class="' + (shareBtn ? 'success' : 'error') + '">';
+            html += '分享按钮: ' + (shareBtn ? '✅ 存在' : '❌ 不存在');
+            if (shareBtn) {
+                html += ' (ID: ' + shareBtn.id + ', 类名: ' + shareBtn.className + ')';
+            }
+            html += '</div>';
+            
+            result.innerHTML = html;
+        }
+        
+        // 模拟点赞点击
+        function testLikeClick() {
+            const result = document.getElementById('manual-test-result');
+            const likeBtn = document.getElementById('likeBtn');
+            
+            if (!likeBtn) {
+                result.innerHTML = '<div class="error">❌ 未找到点赞按钮</div>';
+                return;
+            }
+            
+            console.log('手动触发点赞按钮点击...');
+            likeBtn.click();
+            result.innerHTML = '<div class="info">✅ 已触发点赞按钮点击事件</div>';
+        }
+        
+        // 模拟分享点击
+        function testShareClick() {
+            const result = document.getElementById('manual-test-result');
+            const shareBtn = document.getElementById('shareBtn');
+            
+            if (!shareBtn) {
+                result.innerHTML = '<div class="error">❌ 未找到分享按钮</div>';
+                return;
+            }
+            
+            console.log('手动触发分享按钮点击...');
+            shareBtn.click();
+            result.innerHTML = '<div class="info">✅ 已触发分享按钮点击事件</div>';
+        }
+        
+        // 检查事件监听器
+        function checkEventListeners() {
+            const result = document.getElementById('manual-test-result');
+            const likeBtn = document.getElementById('likeBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            
+            let html = '<div class="info">事件监听器检查结果:</div>';
+            
+            // 检查onclick属性
+            if (likeBtn) {
+                html += '<div>点赞按钮 onclick: ' + (likeBtn.onclick ? '存在' : '不存在') + '</div>';
+            }
+            
+            if (shareBtn) {
+                html += '<div>分享按钮 onclick: ' + (shareBtn.onclick ? '存在' : '不存在') + '</div>';
+            }
+            
+            result.innerHTML = html;
+        }
+        
+        // 页面加载完成后执行检查
+        window.addEventListener('load', function() {
+            console.log='页面加载完成，开始测试...';
+            checkEnvironment();
+            checkGlobalFunctions();
+            checkButtons();
+            
+            // 延迟2秒后再次检查，确保所有脚本都加载完成
+            setTimeout(function() {
+                console.log='延迟检查（2秒后）...';
+                checkEnvironment();
+                checkGlobalFunctions();
+                checkButtons();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

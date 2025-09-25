@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点赞功能调试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; background: #f5f5f5; }
+        .button-test { margin: 10px; padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .button-test:hover { background: #0056b3; }
+        .log { margin: 10px 0; padding: 10px; background: #e9ecef; font-family: monospace; font-size: 12px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>点赞功能调试页面</h1>
+    
+    <div class="debug-section">
+        <h2>页面信息</h2>
+        <p>当前文章ID: <span id="postId">1</span></p>
+        <p>当前URL: <span id="currentUrl"></span></p>
+        <p>CSRF Token: <span id="csrfToken"></span></p>
+    </div>
+    
+    <div class="debug-section">
+        <h2>按钮测试</h2>
+        <button id="testLikeBtn" class="button-test">测试点赞按钮 (ID: testLikeBtn)</button>
+        <button id="likeBtn" class="button-test">模拟主页面点赞按钮 (ID: likeBtn)</button>
+        <div id="buttonLog"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>事件监听器测试</h2>
+        <button onclick="testEventListeners()">测试事件监听器</button>
+        <div id="eventLog"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>网络请求测试</h2>
+        <button onclick="testNetworkRequest()">测试网络请求</button>
+        <div id="networkLog"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>控制台日志</h2>
+        <div id="consoleLog"></div>
+    </div>
+
+    <script>
+        // 重定向console.log到页面
+        const consoleLog = document.getElementById('consoleLog');
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log';
+            logEntry.textContent = new Date().toLocaleTimeString() + ' - ' + args.join(' ');
+            consoleLog.appendChild(logEntry);
+        };
+        
+        // 页面信息
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('csrfToken').textContent = getCSRFToken();
+        
+        // 获取CSRF Token
+        function getCSRFToken() {
+            const cookieValue = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='));
+            return cookieValue ? cookieValue.split('=')[1] : '未找到';
+        }
+        
+        // 测试按钮事件
+        document.getElementById('testLikeBtn').addEventListener('click', function() {
+            log('testLikeBtn 被点击', 'success');
+            testLikeFunction();
+        });
+        
+        document.getElementById('likeBtn').addEventListener('click', function() {
+            log('likeBtn 被点击', 'success');
+            testLikeFunction();
+        });
+        
+        // 记录日志函数
+        function log(message, type = '') {
+            const logDiv = document.getElementById('buttonLog');
+            const entry = document.createElement('div');
+            entry.className = 'log ' + type;
+            entry.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            logDiv.appendChild(entry);
+        }
+        
+        // 测试点赞功能
+        function testLikeFunction() {
+            const postId = 1;
+            const url = '/post/' + postId + '/like/';
+            
+            log('准备发送请求到: ' + url);
+            log('CSRF Token: ' + getCSRFToken());
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            })
+            .then(response => {
+                log('响应状态: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                log('响应数据: ' + JSON.stringify(data), data.success ? 'success' : 'error');
+                if (data.success) {
+                    log('点赞成功！新点赞数: ' + data.likes, 'success');
+                }
+            })
+            .catch(error => {
+                log('请求失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 测试事件监听器
+        function testEventListeners() {
+            const eventLog = document.getElementById('eventLog');
+            eventLog.innerHTML = '';
+            
+            const testBtn = document.getElementById('testLikeBtn');
+            const mainBtn = document.getElementById('likeBtn');
+            
+            eventLog.innerHTML += '<div class="log">testLikeBtn 存在: ' + (testBtn ? '是' : '否') + '</div>';
+            eventLog.innerHTML += '<div class="log">likeBtn 存在: ' + (mainBtn ? '是' : '否') + '</div>';
+            
+            if (testBtn) {
+                eventLog.innerHTML += '<div class="log">testLikeBtn onclick: ' + (testBtn.onclick ? '有' : '无') + '</div>';
+            }
+            if (mainBtn) {
+                eventLog.innerHTML += '<div class="log">likeBtn onclick: ' + (mainBtn.onclick ? '有' : '无') + '</div>';
+            }
+        }
+        
+        // 测试网络请求
+        function testNetworkRequest() {
+            const networkLog = document.getElementById('networkLog');
+            networkLog.innerHTML = '';
+            
+            fetch('/post/1/like/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            })
+            .then(response => {
+                networkLog.innerHTML += '<div class="log">状态码: ' + response.status + '</div>';
+                networkLog.innerHTML += '<div class="log">状态文本: ' + response.statusText + '</div>';
+                return response.json();
+            })
+            .then(data => {
+                networkLog.innerHTML += '<div class="log">响应数据: ' + JSON.stringify(data) + '</div>';
+            })
+            .catch(error => {
+                networkLog.innerHTML += '<div class="log error">错误: ' + error.message + '</div>';
+            });
+        }
+        
+        console.log('调试页面已加载完成');
+    </script>
+</body>
+</html>

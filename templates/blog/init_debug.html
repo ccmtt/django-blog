@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初始化调试 - 检查点赞按钮</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+        .warning { color: orange; }
+        .log-entry { margin: 5px 0; padding: 5px; background: #f5f5f5; border-radius: 3px; }
+        button { margin: 5px; padding: 10px 15px; cursor: pointer; }
+        .test-button { background: #007bff; color: white; border: none; border-radius: 5px; }
+        .test-button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>初始化调试页面</h1>
+    
+    <div class="debug-section">
+        <h2>页面状态检查</h2>
+        <div id="status-check"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>按钮元素检查</h2>
+        <div id="button-check"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>JavaScript环境检查</h2>
+        <div id="js-check"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>事件监听器测试</h2>
+        <button id="test-like-btn" class="test-button">测试点赞按钮</button>
+        <button id="test-share-btn" class="test-button">测试分享按钮</button>
+        <div id="event-test-results"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>控制台日志捕获</h2>
+        <div id="console-capture"></div>
+        <button onclick="clearConsole()">清空日志</button>
+    </div>
+    
+    <div class="debug-section">
+        <h2>实时调试</h2>
+        <button onclick="runDebugCheck()">运行调试检查</button>
+        <div id="debug-results"></div>
+    </div>
+
+    <script>
+        // 捕获控制台日志
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        const consoleLogs = [];
+        
+        function captureConsole() {
+            console.log = function(...args) {
+                originalLog.apply(console, args);
+                const message = args.map(arg => 
+                    typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                ).join(' ');
+                consoleLogs.push({type: 'log', message: message, time: new Date().toLocaleTimeString()});
+                updateConsoleDisplay();
+            };
+            
+            console.error = function(...args) {
+                originalError.apply(console, args);
+                const message = args.map(arg => 
+                    typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                ).join(' ');
+                consoleLogs.push({type: 'error', message: message, time: new Date().toLocaleTimeString()});
+                updateConsoleDisplay();
+            };
+            
+            console.warn = function(...args) {
+                originalWarn.apply(console, args);
+                const message = args.map(arg => 
+                    typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                ).join(' ');
+                consoleLogs.push({type: 'warn', message: message, time: new Date().toLocaleTimeString()});
+                updateConsoleDisplay();
+            };
+        }
+        
+        function updateConsoleDisplay() {
+            const consoleDiv = document.getElementById('console-capture');
+            consoleDiv.innerHTML = consoleLogs.map(log => 
+                `<div class="log-entry" style="color: ${log.type === 'error' ? 'red' : log.type === 'warn' ? 'orange' : 'black'};">
+                    [${log.time}] ${log.type.toUpperCase()}: ${log.message}
+                </div>`
+            ).join('');
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        function clearConsole() {
+            consoleLogs.length = 0;
+            updateConsoleDisplay();
+        }
+        
+        // 页面状态检查
+        function checkPageStatus() {
+            const statusDiv = document.getElementById('status-check');
+            let html = '';
+            
+            html += `<p>文档加载状态: ${document.readyState}</p>`;
+            html += `<p>window.onload 触发: ${window.onload ? '是' : '否'}</p>`;
+            html += `<p>DOMContentLoaded 触发: ${document.DOMContentLoaded ? '是' : '未知'}</p>`;
+            html += `<p>当前URL: ${window.location.href}</p>`;
+            html += `<p>User Agent: ${navigator.userAgent}</p>`;
+            
+            statusDiv.innerHTML = html;
+        }
+        
+        // 按钮元素检查
+        function checkButtons() {
+            const buttonDiv = document.getElementById('button-check');
+            let html = '';
+            
+            // 检查主页面按钮
+            const likeBtn = document.getElementById('likeBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            
+            html += `<h3>主页面按钮检查:</h3>`;
+            html += `<p>点赞按钮存在: ${likeBtn ? '<span class="success">是</span>' : '<span class="error">否</span>'}</p>`;
+            html += `<p>分享按钮存在: ${shareBtn ? '<span class="success">是</span>' : '<span class="error">否</span>'}</p>`;
+            
+            if (likeBtn) {
+                html += `<p>点赞按钮ID: ${likeBtn.id}</p>`;
+                html += `<p>点赞按钮类名: ${likeBtn.className}</p>`;
+                html += `<p>点赞按钮样式指针事件: ${likeBtn.style.pointerEvents || '默认'}</p>`;
+                html += `<p>点赞按钮样式光标: ${likeBtn.style.cursor || '默认'}</p>`;
+                html += `<p>点赞按钮禁用状态: ${likeBtn.disabled ? '是' : '否'}</p>`;
+            }
+            
+            if (shareBtn) {
+                html += `<p>分享按钮ID: ${shareBtn.id}</p>`;
+                html += `<p>分享按钮类名: ${shareBtn.className}</p>`;
+            }
+            
+            // 检查所有按钮
+            const allButtons = document.querySelectorAll('button');
+            html += `<h3>页面中所有按钮 (${allButtons.length}个):</h3>`;
+            allButtons.forEach((btn, index) => {
+                html += `<p>按钮${index + 1}: ID="${btn.id || '无'}" 类="${btn.className || '无'}" 内容="${btn.textContent.trim().substring(0, 50)}"</p>`;
+            });
+            
+            buttonDiv.innerHTML = html;
+        }
+        
+        // JavaScript环境检查
+        function checkJavaScriptEnv() {
+            const jsDiv = document.getElementById('js-check');
+            let html = '';
+            
+            html += `<p>fetch API 可用: ${typeof fetch === 'function' ? '<span class="success">是</span>' : '<span class="error">否</span>'}</p>`;
+            html += `<p>Promise 可用: ${typeof Promise === 'function' ? '<span class="success">是</span>' : '<span class="error">否</span>'}</p>`;
+            html += `<p>Clipboard API 可用: ${navigator.clipboard ? '<span class="success">是</span>' : '<span class="error">否</span>'}</p>`;
+            html += `<p>安全上下文: ${window.isSecureContext ? '<span class="success">是</span>' : '<span class="warning">否</span>'}</p>`;
+            
+            // 检查全局变量
+            html += `<h3>全局变量检查:</h3>`;
+            html += `<p>currentPostId: ${typeof window.currentPostId !== 'undefined' ? window.currentPostId : '<span class="error">未定义</span>'}</p>`;
+            html += `<p>currentPostTitle: ${typeof window.currentPostTitle !== 'undefined' ? window.currentPostTitle : '<span class="error">未定义</span>'}</p>`;
+            html += `<p>initComplete: ${typeof window.initComplete !== 'undefined' ? window.initComplete : '<span class="error">未定义</span>'}</p>`;
+            
+            jsDiv.innerHTML = html;
+        }
+        
+        // 事件监听器测试
+        function setupEventTests() {
+            const testLikeBtn = document.getElementById('test-like-btn');
+            const testShareBtn = document.getElementById('test-share-btn');
+            const resultsDiv = document.getElementById('event-test-results');
+            
+            testLikeBtn.addEventListener('click', function() {
+                console.log('测试点赞按钮被点击');
+                resultsDiv.innerHTML += '<p class="log-entry">测试点赞按钮点击事件触发</p>';
+                
+                // 尝试触发实际的点赞按钮
+                const realLikeBtn = document.getElementById('likeBtn');
+                if (realLikeBtn) {
+                    console.log('尝试触发实际点赞按钮的点击事件');
+                    realLikeBtn.click();
+                    resultsDiv.innerHTML += '<p class="log-entry">已触发实际点赞按钮点击事件</p>';
+                } else {
+                    resultsDiv.innerHTML += '<p class="error">未找到实际点赞按钮</p>';
+                }
+            });
+            
+            testShareBtn.addEventListener('click', function() {
+                console.log('测试分享按钮被点击');
+                resultsDiv.innerHTML += '<p class="log-entry">测试分享按钮点击事件触发</p>';
+                
+                // 尝试触发实际的分享按钮
+                const realShareBtn = document.getElementById('shareBtn');
+                if (realShareBtn) {
+                    console.log('尝试触发实际分享按钮的点击事件');
+                    realShareBtn.click();
+                    resultsDiv.innerHTML += '<p class="log-entry">已触发实际分享按钮点击事件</p>';
+                } else {
+                    resultsDiv.innerHTML += '<p class="error">未找到实际分享按钮</p>';
+                }
+            });
+        }
+        
+        // 运行调试检查
+        function runDebugCheck() {
+            const resultsDiv = document.getElementById('debug-results');
+            resultsDiv.innerHTML = '<h3>调试检查结果:</h3>';
+            
+            console.log('开始运行调试检查...');
+            
+            // 检查初始化函数是否存在
+            if (typeof window.initInteraction === 'function') {
+                resultsDiv.innerHTML += '<p class="success">initInteraction 函数存在</p>';
+                console.log('initInteraction 函数存在');
+            } else {
+                resultsDiv.innerHTML += '<p class="error">initInteraction 函数不存在</p>';
+                console.error('initInteraction 函数不存在');
+            }
+            
+            // 检查setupLikeButton函数是否存在
+            if (typeof window.setupLikeButton === 'function') {
+                resultsDiv.innerHTML += '<p class="success">setupLikeButton 函数存在</p>';
+                console.log('setupLikeButton 函数存在');
+            } else {
+                resultsDiv.innerHTML += '<p class="error">setupLikeButton 函数不存在</p>';
+                console.error('setupLikeButton 函数不存在');
+            }
+            
+            // 检查setupShareButton函数是否存在
+            if (typeof window.setupShareButton === 'function') {
+                resultsDiv.innerHTML += '<p class="success">setupShareButton 函数存在</p>';
+                console.log('setupShareButton 函数存在');
+            } else {
+                resultsDiv.innerHTML += '<p class="error">setupShareButton 函数不存在</p>';
+                console.error('setupShareButton 函数不存在');
+            }
+            
+            // 尝试手动初始化
+            try {
+                console.log('尝试手动调用初始化函数...');
+                if (typeof window.initInteraction === 'function') {
+                    window.initInteraction();
+                    resultsDiv.innerHTML += '<p class="success">手动初始化调用成功</p>';
+                } else if (typeof window.setupLikeButton === 'function') {
+                    window.setupLikeButton();
+                    resultsDiv.innerHTML += '<p class="success">手动调用setupLikeButton成功</p>';
+                } else {
+                    resultsDiv.innerHTML += '<p class="error">没有可用的初始化函数</p>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `<p class="error">手动初始化失败: ${error.message}</p>`;
+                console.error('手动初始化失败:', error);
+            }
+            
+            // 重新检查按钮状态
+            setTimeout(() => {
+                checkButtons();
+                checkJavaScriptEnv();
+            }, 1000);
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('调试页面DOM加载完成');
+            captureConsole();
+            checkPageStatus();
+            checkButtons();
+            checkJavaScriptEnv();
+            setupEventTests();
+            
+            // 延迟2秒后再次检查，确保所有脚本都加载完成
+            setTimeout(() => {
+                console.log('延迟2秒后重新检查...');
+                checkButtons();
+                checkJavaScriptEnv();
+            }, 2000);
+        });
+        
+        // 页面完全加载后执行
+        window.addEventListener('load', function() {
+            console.log('调试页面完全加载完成');
+            setTimeout(() => {
+                checkButtons();
+                checkJavaScriptEnv();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

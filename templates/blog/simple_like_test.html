@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单点赞测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .debug-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>简单点赞功能测试</h1>
+        <p style="text-align: center; color: #666;">测试文章ID: 1</p>
+        
+        <button id="likeBtn" class="test-button">点赞测试</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        
+        <div id="debugInfo" class="debug-info">
+            <strong>调试信息：</strong><br>
+            <div id="logContent">等待测试...</div>
+        </div>
+    </div>
+
+    <script>
+        function getCSRFToken() {
+            const cookieValue = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='));
+            return cookieValue ? cookieValue.split('=')[1] : '';
+        }
+
+        function log(message) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `[${timestamp}] ${message}<br>`;
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = 'result ' + type;
+            resultDiv.style.display = 'block';
+        }
+
+        document.getElementById('likeBtn').addEventListener('click', function() {
+            const button = this;
+            log('开始点赞测试...');
+            
+            // 禁用按钮
+            button.disabled = true;
+            button.textContent = '点赞中...';
+            showResult('正在发送请求...', 'info');
+            
+            const csrfToken = getCSRFToken();
+            log('获取CSRF Token: ' + (csrfToken ? '成功' : '失败'));
+            
+            fetch('/post/1/like/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                log('收到响应，状态码: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                log('收到响应数据: ' + JSON.stringify(data));
+                
+                if (data.success) {
+                    showResult('点赞成功！当前点赞数: ' + data.likes, 'success');
+                    button.textContent = '点赞成功 (' + data.likes + ')';
+                } else {
+                    showResult('点赞失败: ' + data.error, 'error');
+                    button.textContent = '点赞失败';
+                }
+            })
+            .catch(error => {
+                log('发生错误: ' + error.message);
+                showResult('发生错误: ' + error.message, 'error');
+                button.textContent = '点赞失败';
+            })
+            .finally(() => {
+                // 3秒后重新启用按钮
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '点赞测试';
+                }, 3000);
+            });
+        });
+
+        // 页面加载完成日志
+        window.addEventListener('load', function() {
+            log('页面加载完成');
+            log('当前URL: ' + window.location.href);
+            log('CSRF Token: ' + getCSRFToken());
+        });
+    </script>
+</body>
+</html>
